@@ -68,17 +68,22 @@ Forwarders para nombres externos: `8.8.8.8` y `1.1.1.1`.
 | DNS autoritativo | BIND 9.18 (`named`) | 53/tcp, 53/udp | ✅ Respuestas autoritativas (`aa`), probado desde el cliente |
 | DHCP | Kea (`kea-dhcp4`) | 67/udp | ✅ Reserva por MAC (`cliente1` → `.50`) y DORA verificados |
 | Portal web | Apache httpd + mod_ssl | 80/tcp (redirige) · 443/tcp | ✅ 301 → HTTPS y 200, abierto desde el cliente |
-| Correo (MTA) | Postfix, solo entrega local | 25/tcp | ⏳ Parte 3 |
-| Buzones (MDA / IMAP) | Dovecot | 143/tcp, 993/tcp | ⏳ Parte 3 |
-| Webmail | Roundcube sobre MariaDB | 443/tcp (`mail.`) | ⏳ Parte 3 |
-| Nube privada | Nextcloud sobre MariaDB | 443/tcp (`cloud.`) | ⏳ Parte 3 |
+| Correo (MTA) | Postfix 3.8, solo entrega local | 25/tcp (solo LAN) | ✅ Interno entregado; externo rechazado (`554` / `bounced`) |
+| Buzones (MDA / IMAP) | Dovecot 2.3, solo IMAP (sin POP3) | 143/tcp, 993/tcp (solo LAN) | ✅ IMAPS valida el certificado del equipo |
+| Webmail | Roundcube 1.7 sobre MariaDB (`roundcube_gidn`) | 443/tcp (`webmail.` / `mail.`) | ✅ 301 → HTTPS y 200 desde el servidor. Pendiente prueba desde el cliente |
+| Nube privada | Nextcloud 35 sobre MariaDB (`nextcloud_gidn`) | 443/tcp (`cloud.` / `nube.`) | ✅ 301 → HTTPS y login desde el servidor. Pendiente prueba desde el cliente |
 | Base de datos | MariaDB 10.11 | 3306/tcp (solo `127.0.0.1`) | ✅ |
-| SMTP saliente | **Bloqueado** (política firewalld `dlp-smtp-salida`) | 25, 465, 587 de salida | ⏳ Parte 3 |
+| SMTP saliente | **Bloqueado** (política firewalld `dlp-smtp-salida`) | 25, 465, 587 de salida | ✅ Rechazo inmediato y registro `DLP-SMTP` en el kernel |
 
 
 **Validación de la Parte 2.** Se comprobaron los registros A y PTR con respuesta autoritativa (`aa`), además de SOA, NS, MX, CNAME y
 la resolución de un dominio externo. El portal respondió con una redirección HTTP `301` y un `200` por HTTPS tras validar el certificado del equipo.
 Desde el cliente (Windows en `VMnet2`, DHCP de VMware desactivado) se capturó el proceso DORA con `tcpdump`: el cliente recibió por reserva la `192.168.1.50`, con puerta de enlace y DNS `192.168.1.10` y concesión de 1 hora. El portal abrió en el navegador por `https://www.gidn-equipo1.local`. El firewall permite el servicio `dhcp`.
+
+**Validación de la Parte 3.** Un correo a `operador1@gidn-equipo1.local` se entregó en su `Maildir`. Un correo a `@gmail.com` se rechazó en SMTP
+(`554 5.7.1 Recipient address rejected: Access denied`) y, enviado desde la cola local, rebotó con `status=bounced (Politica DLP de GIDN - correo externo prohibido)`.
+Las conexiones del servidor hacia los puertos 25, 465 y 587 de Internet se rechazaron al instante y quedaron registradas con el prefijo `DLP-SMTP`, mientras que el 443 siguió abierto.
+Webmail y nube responden por nombre con el certificado del equipo. La instancia anterior de NovaCorp quedó retirada de Apache.
 
 ## 4. Estructura del repositorio
 
@@ -89,11 +94,18 @@ configs/
   dhcp/      kea-dhcp4.conf               pool, exclusión y reserva por MAC
   dns/       named.conf y zonas           directa e inversa
   web/       gidn.conf                    VirtualHosts HTTPS y redirección
+  web/       00-novacorp-retirada.conf    bloquea la instancia anterior (NovaCorp)
   correo/    main.cf, solo_dominio_local  aislamiento del correo (DLP)
-  firewall/  políticas y zonas            incluye bloqueo de SMTP saliente
+             dovecot-local.conf           IMAP con TLS del equipo
+             roundcube-config.inc.php.ejemplo
+  firewall/  dlp-smtp-salida.xml          bloqueo de SMTP saliente
+             public.xml                   zona: correo, DNS y web solo desde la LAN
   nube/      config.php.ejemplo           Nextcloud sin secretos
+             nextcloud-gidn-cron.*        trabajos en segundo plano (timer systemd)
+             politica-compartir.txt       enlaces con contraseña y vencimiento
 scripts/
   auditoria-logs.sh                       auditoría de bitácoras (grep | sort | uniq -c)
+  parte3/                                 despliegue de correo, firewall, webmail y nube
 docs/                                     reporte técnico y capturas
 ```
 
@@ -109,7 +121,27 @@ docs/                                     reporte técnico y capturas
 
 Grupos de área en Linux: `operaciones`, `administracion` y `sistemas`.
 
-## 6. Comandos de verificación rápida
+## 6. Correo aislado y nube privada (Parte 3)
+
+**Aislamiento del correo (DLP), en tres capas:**
+
+1. **SMTP de entrada** (`smtpd_recipient_restrictions`): la lista blanca `solo_dominio_local` acepta solo destinatarios `@gidn-equipo1.local`; cualquier otro recibe `554`. `mynetworks` limita el envío a `127.0.0.0/8` y `192.168.1.0/24`.
+2. **Cola local** (`default_transport` y `relay_transport = error:`): todo lo que no sea entrega local rebota con el aviso de la política DLP. No hay `relayhost`.
+3. **Firewall** (`dlp-smtp-salida`, de `HOST` a `ANY`): rechaza y registra cualquier conexión saliente a 25/465/587, aunque se cambie la configuración de Postfix.
+
+Rocky 10 no incluye Berkeley DB, por eso los mapas de Postfix usan `lmdb:` en lugar de `hash:`.
+
+**Nube privada:** Nextcloud guarda los **metadatos** (usuarios, grupos, cuotas, recursos compartidos e índice de archivos) en MariaDB, en la BD `nextcloud_gidn` con el usuario dedicado `nc_gidn`. Los **archivos físicos** quedan fuera del directorio web, en `/srv/nube-datos`.
+
+| Usuario | Grupo | Cuota |
+|---|---|---|
+| `operador1` | Operaciones | 1 GB |
+| `admin1` | Administracion | 1 GB |
+| `soporte1` | Sistemas | 1 GB |
+
+Los enlaces públicos exigen **contraseña** y **fecha de vencimiento** (7 días por defecto, obligatoria). Los mismos usuarios tienen buzón `@gidn-equipo1.local`.
+
+## 7. Comandos de verificación rápida
 
 ```bash
 # Red
@@ -141,10 +173,21 @@ curl -I  http://www.gidn-equipo1.local                # 301 a https
 curl -kI https://www.gidn-equipo1.local               # 200
 
 # Correo aislado
-sudo postconf default_transport                       # error:Politica DLP...
+postconf default_transport smtpd_recipient_restrictions   # error:Politica DLP... / lista blanca
+printf 'Subject: x\n\nx\n' | sendmail alguien@gmail.com
+sudo journalctl -u postfix | grep -E "status=(sent|bounced)"   # bounced (Politica DLP...)
 sudo firewall-cmd --info-policy dlp-smtp-salida
+timeout 5 bash -c '</dev/tcp/smtp.gmail.com/587' || echo BLOQUEADO
+sudo journalctl -k | grep DLP-SMTP
+
+# Nube
+cd /var/www/gidn-cloud
+sudo -u apache php occ status
+sudo -u apache php occ group:list
+sudo -u apache php occ user:info operador1                # grupo y cuota
+sudo -u apache php occ config:app:get core shareapi_enforce_links_password   # yes
 
 # Estado de todos los servicios
-systemctl is-active sshd named kea-dhcp4 httpd postfix dovecot mariadb
+systemctl is-active sshd named kea-dhcp4 httpd postfix dovecot mariadb nextcloud-gidn-cron.timer
 sudo firewall-cmd --list-all
 ```

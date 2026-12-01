@@ -1,0 +1,15 @@
+<?php
+// Roundcube de GIDN
+$config['db_dsnw'] = 'mysql://rc_gidn:***OCULTO***@localhost/roundcube_gidn';
+$config['imap_host'] = 'localhost:143';   // Dovecot (loopback = conexión segura)
+$config['smtp_host'] = 'localhost:25';    // Postfix; él aplica la política DLP
+$config['smtp_user'] = '';                // sin AUTH: Postfix confía en 127.0.0.1
+$config['smtp_pass'] = '';
+$config['mail_domain'] = 'gidn-equipo1.local';
+$config['username_domain'] = 'gidn-equipo1.local';
+$config['product_name'] = 'Webmail GIDN';
+$config['des_key'] = '***OCULTO***';
+$config['skin'] = 'elastic';
+$config['plugins'] = ['archive', 'zipdownload'];
+$config['language'] = 'es_ES';
+$config['enable_installer'] = false;

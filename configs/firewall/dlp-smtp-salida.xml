@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policy target="CONTINUE">
+  <description>GIDN DLP: bloquea SMTP saliente desde el servidor</description>
+  <rule family="ipv4">
+    <port port="25" protocol="tcp"/>
+    <log prefix="DLP-SMTP " level="warning"/>
+    <reject/>
+  </rule>
+  <rule family="ipv4">
+    <port port="465" protocol="tcp"/>
+    <log prefix="DLP-SMTP " level="warning"/>
+    <reject/>
+  </rule>
+  <rule family="ipv4">
+    <port port="587" protocol="tcp"/>
+    <log prefix="DLP-SMTP " level="warning"/>
+    <reject/>
+  </rule>
+  <ingress-zone name="HOST"/>
+  <egress-zone name="ANY"/>
+</policy>

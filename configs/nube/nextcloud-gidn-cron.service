@@ -1,0 +1,7 @@
+[Unit]
+Description=Nextcloud GIDN: trabajos en segundo plano
+
+[Service]
+Type=oneshot
+User=apache
+ExecStart=/usr/bin/php -f /var/www/gidn-cloud/cron.php

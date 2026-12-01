@@ -1,0 +1,6 @@
+# Lista blanca DLP de GIDN.
+# Solo se aceptan destinatarios del dominio interno; cualquier otro
+# destinatario cae en el "reject" final de smtpd_recipient_restrictions.
+# Rocky 10 ya no trae Berkeley DB (hash:), por eso el mapa es lmdb:
+# Después de editar:  postmap lmdb:/etc/postfix/solo_dominio_local
+gidn-equipo1.local   OK

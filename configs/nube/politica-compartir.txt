@@ -1,0 +1,4 @@
+            "shareapi_default_expire_date": true,
+            "shareapi_enforce_expire_date": true,
+            "shareapi_enforce_links_password": true,
+            "shareapi_expire_after_n_days": "7",
