@@ -1,3 +1,5 @@
+# Ruta real: /etc/systemd/system/nextcloud-gidn-cron.service
+# Mantenimiento de Nextcloud (limpieza, vencimiento de enlaces, etc.)
 [Unit]
 Description=Nextcloud GIDN: trabajos en segundo plano
 

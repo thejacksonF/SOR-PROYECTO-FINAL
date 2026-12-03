@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- GIDN - Zona del firewall para ens160 y ens224
+     Ruta real: /etc/firewalld/zones/public.xml
+     Ver: sudo firewall-cmd con la opcion list-all -->
 <zone>
   <short>Public</short>
   <description>For use in public areas. You do not trust the other computers on networks to not harm your computer. Only selected incoming connections are accepted.</description>
+  <!-- Abiertos para todos: SSH (solo llave) y HTTP (solo redirige a HTTPS) -->
   <service name="ssh"/>
   <service name="dhcpv6-client"/>
   <service name="cockpit"/>
   <service name="http"/>
+  <!-- DHCP: el cliente pide IP antes de tener una (sale desde 0.0.0.0), por eso no se filtra por origen -->
   <service name="dhcp"/>
+  <!-- Correo (IMAP, IMAPS, SMTP): solo desde la LAN de GIDN -->
   <rule family="ipv4">
     <source address="192.168.1.0/24"/>
     <service name="imap"/>
@@ -22,6 +28,7 @@
     <service name="smtp"/>
     <accept/>
   </rule>
+  <!-- DNS y web: solo equipos de la LAN hacia la IP del servidor -->
   <rule family="ipv4">
     <source address="192.168.1.0/24"/>
     <destination address="192.168.1.10"/>

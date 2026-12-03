@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- GIDN - DLP, candado 3 del correo
+     Ruta real: /etc/firewalld/policies/dlp-smtp-salida.xml
+     De HOST (el propio servidor) hacia ANY (cualquier destino): rechaza y registra
+     con el prefijo DLP-SMTP toda conexión a puertos de correo.
+     Ver: sudo firewall-cmd con la opcion info-policy dlp-smtp-salida
+     Registro: sudo journalctl -k | grep DLP-SMTP -->
 <policy target="CONTINUE">
   <description>GIDN DLP: bloquea SMTP saliente desde el servidor</description>
+  <!-- 25: SMTP entre servidores · 465: SMTPS · 587: envío de clientes -->
   <rule family="ipv4">
     <port port="25" protocol="tcp"/>
     <log prefix="DLP-SMTP " level="warning"/>

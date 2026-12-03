@@ -1,3 +1,4 @@
+# Ruta real: /etc/postfix/solo_dominio_local
 # Lista blanca DLP de GIDN.
 # Solo se aceptan destinatarios del dominio interno; cualquier otro
 # destinatario cae en el "reject" final de smtpd_recipient_restrictions.

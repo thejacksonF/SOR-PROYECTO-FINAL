@@ -1,5 +1,8 @@
 <?php
-// Roundcube de GIDN
+// Roundcube de GIDN (webmail en https://webmail.gidn-equipo1.local)
+// Ruta real: /var/www/gidn-webmail/config/config.inc.php
+// Copia de ejemplo: contraseñas y llaves reemplazadas por ***OCULTO***
+// Base de datos MariaDB propia (contactos y ajustes de usuarios)
 $config['db_dsnw'] = 'mysql://rc_gidn:***OCULTO***@localhost/roundcube_gidn';
 $config['imap_host'] = 'localhost:143';   // Dovecot (loopback = conexión segura)
 $config['smtp_host'] = 'localhost:25';    // Postfix; él aplica la política DLP

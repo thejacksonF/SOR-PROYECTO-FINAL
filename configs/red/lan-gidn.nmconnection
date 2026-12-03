@@ -1,3 +1,8 @@
+# GIDN - Tarjeta de la LAN (ens224, VMware VMnet2 solo host)
+# Ruta real: /etc/NetworkManager/system-connections/lan-gidn.nmconnection (permisos 600)
+# Se creó con: nmcli connection add type ethernet ifname ens224 con-name lan-gidn \
+#   ipv4.method manual ipv4.addresses 192.168.1.10/24 ipv6.method disabled
+
 [connection]
 id=lan-gidn
 uuid=0acf952c-53fc-4f7b-827e-84dce0ff0722
@@ -7,10 +12,12 @@ interface-name=ens224
 [ethernet]
 
 [ipv4]
+# IP fija del servidor en la LAN de GIDN. Sin gateway: Internet sale por ens160 (NAT)
 address1=192.168.1.10/24
 method=manual
 
 [ipv6]
+# La LAN de GIDN solo usa IPv4
 addr-gen-mode=default
 method=disabled
 

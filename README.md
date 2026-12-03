@@ -70,8 +70,8 @@ Forwarders para nombres externos: `8.8.8.8` y `1.1.1.1`.
 | Portal web | Apache httpd + mod_ssl | 80/tcp (redirige) · 443/tcp | ✅ 301 → HTTPS y 200, abierto desde el cliente |
 | Correo (MTA) | Postfix 3.8, solo entrega local | 25/tcp (solo LAN) | ✅ Interno entregado; externo rechazado (`554` / `bounced`) |
 | Buzones (MDA / IMAP) | Dovecot 2.3, solo IMAP (sin POP3) | 143/tcp, 993/tcp (solo LAN) | ✅ IMAPS valida el certificado del equipo |
-| Webmail | Roundcube 1.7 sobre MariaDB (`roundcube_gidn`) | 443/tcp (`webmail.` / `mail.`) | ✅ 301 → HTTPS y 200 desde el servidor. Pendiente prueba desde el cliente |
-| Nube privada | Nextcloud 35 sobre MariaDB (`nextcloud_gidn`) | 443/tcp (`cloud.` / `nube.`) | ✅ 301 → HTTPS y login desde el servidor. Pendiente prueba desde el cliente |
+| Webmail | Roundcube 1.7 sobre MariaDB (`roundcube_gidn`) | 443/tcp (`webmail.` / `mail.`) | ✅ Correo interno operador1 → admin1 y rechazo `554` a Gmail, probados desde el cliente |
+| Nube privada | Nextcloud 35 sobre MariaDB (`nextcloud_gidn`) | 443/tcp (`cloud.` / `nube.`) | ✅ Enlace con contraseña y vencimiento obligatorios, probado desde el cliente |
 | Base de datos | MariaDB 10.11 | 3306/tcp (solo `127.0.0.1`) | ✅ |
 | SMTP saliente | **Bloqueado** (política firewalld `dlp-smtp-salida`) | 25, 465, 587 de salida | ✅ Rechazo inmediato y registro `DLP-SMTP` en el kernel |
 
@@ -106,7 +106,6 @@ configs/
 scripts/
   auditoria-logs.sh                       auditoría de bitácoras (grep | sort | uniq -c)
   parte3/                                 despliegue de correo, firewall, webmail y nube
-docs/                                     reporte técnico y capturas
 ```
 
 ## 5. Seguridad del servidor (Parte 1)

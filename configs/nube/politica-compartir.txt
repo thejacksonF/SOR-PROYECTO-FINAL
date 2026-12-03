@@ -1,3 +1,12 @@
+# GIDN - Política DLP para compartir archivos en Nextcloud
+# Todo enlace público exige contraseña y vence a los 7 días como máximo.
+# Se aplicó con:
+#   occ config:app:set core shareapi_enforce_links_password --value=yes
+#   occ config:app:set core shareapi_default_expire_date --value=yes
+#   occ config:app:set core shareapi_enforce_expire_date --value=yes
+#   occ config:app:set core shareapi_expire_after_n_days --value=7
+# Comprobar: sudo -u apache php /var/www/gidn-cloud/occ config:list core | grep shareapi
+
             "shareapi_default_expire_date": true,
             "shareapi_enforce_expire_date": true,
             "shareapi_enforce_links_password": true,

@@ -1,3 +1,8 @@
+# GIDN - Postfix (MTA): recibe y entrega el correo, solo dentro del dominio
+# Ruta real: /etc/postfix/main.cf   Ver solo lo cambiado: sudo postconf -n
+# DLP, candado 3 (fuera de Postfix): política dlp-smtp-salida de firewalld
+# Rocky 10 ya no trae Berkeley DB (hash:), por eso las tablas usan lmdb:
+
 alias_database = lmdb:/etc/aliases
 alias_maps = lmdb:/etc/aliases
 command_directory = /usr/sbin
@@ -7,7 +12,9 @@ data_directory = /var/lib/postfix
 debug_peer_level = 2
 debugger_command = PATH=/bin:/usr/bin:/usr/local/bin:/usr/X11R6/bin ddd $daemon_directory/$process_name $process_id & sleep 5
 default_database_type = lmdb
+# DLP, candado 2: ningún correo tiene ruta hacia Internet; todo lo externo rebota
 default_transport = error:Politica DLP de GIDN - correo externo prohibido
+# Cada usuario guarda su correo en ~/Maildir (Dovecot lo lee de ahí)
 home_mailbox = Maildir/
 html_directory = no
 inet_interfaces = all
@@ -16,15 +23,20 @@ mail_owner = postfix
 mailq_path = /usr/bin/mailq.postfix
 manpage_directory = /usr/share/man
 meta_directory = /etc/postfix
+# Dominios que este servidor entrega en sus propios buzones
 mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain
+# Identidad del servidor de correo
 mydomain = gidn-equipo1.local
 myhostname = mail.gidn-equipo1.local
+# Redes de confianza que pueden enviar: el propio servidor y la LAN
 mynetworks = 127.0.0.0/8, 192.168.1.0/24
 myorigin = $mydomain
 newaliases_path = /usr/bin/newaliases.postfix
 queue_directory = /var/spool/postfix
 readme_directory = /usr/share/doc/postfix/README_FILES
+# Tampoco se reenvía correo de terceros (sin relay)
 relay_transport = error:Politica DLP de GIDN - relay prohibido
+# Sin servidor intermedio hacia Internet
 relayhost =
 sample_directory = /usr/share/doc/postfix/samples
 sendmail_path = /usr/sbin/sendmail.postfix
@@ -33,8 +45,11 @@ shlib_directory = /usr/lib64/postfix
 smtp_tls_CAfile = /etc/pki/tls/certs/ca-bundle.crt
 smtp_tls_CApath = /etc/pki/tls/certs
 smtp_tls_security_level = may
+# DLP, candado 1: solo se aceptan destinatarios @gidn-equipo1.local (lista solo_dominio_local);
+# cualquier otro se rechaza al instante con 554
 smtpd_recipient_restrictions = check_recipient_access lmdb:/etc/postfix/solo_dominio_local, reject
 smtpd_relay_restrictions = permit_mynetworks, reject_unauth_destination
+# Mismo certificado del equipo para cifrar SMTP
 smtpd_tls_cert_file = /etc/pki/tls/certs/gidn.crt
 smtpd_tls_key_file = /etc/pki/tls/private/gidn.key
 smtpd_tls_security_level = may

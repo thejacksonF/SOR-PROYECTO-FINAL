@@ -1,6 +1,13 @@
+; GIDN - Zona inversa 1.168.192.in-addr.arpa (IP -> nombre)
+; Ruta real: /var/named/db.192.168.1
+; Validar: sudo named-checkzone 1.168.192.in-addr.arpa /var/named/db.192.168.1
 $TTL 3600
+; SOA: servidor principal (ns1) y correo del responsable (admin@...).
+; Números: serie 1 (subirlo en cada cambio), refresh 1 h, retry 15 min,
+;          expire 7 días, TTL negativo 1 h
 @ IN SOA ns1.gidn-equipo1.local. admin.gidn-equipo1.local. (
     1 3600 900 604800 3600 )
 @  IN NS   ns1.gidn-equipo1.local.
+; PTR: el número es el último octeto de la IP (192.168.1.10 y 192.168.1.50)
 10 IN PTR  servidor.gidn-equipo1.local.
 50 IN PTR  cliente1.gidn-equipo1.local.

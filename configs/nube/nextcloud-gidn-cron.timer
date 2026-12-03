@@ -1,3 +1,5 @@
+# Ruta real: /etc/systemd/system/nextcloud-gidn-cron.timer
+# Activar: sudo systemctl enable --now nextcloud-gidn-cron.timer
 [Unit]
 Description=Ejecuta el cron de Nextcloud GIDN cada 5 minutos
 

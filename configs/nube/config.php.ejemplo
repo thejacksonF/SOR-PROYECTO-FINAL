@@ -15,6 +15,11 @@
  *
  * See also: https://docs.nextcloud.com/server/latest/admin_manual/configuration_server/config_sample_php_parameters.html#multiple-merged-configuration-files
  */
+// GIDN - Copia de ejemplo de /var/www/gidn-cloud/config/config.php
+// Contraseñas, sal y secretos reemplazados por ***OCULTO***
+// trusted_domains: solo responde por estos nombres
+// datadirectory: archivos físicos, fuera de la carpeta web
+// dbtype mysql = MariaDB (metadatos en oc_filecache), con usuario propio nc_gidn
 $CONFIG = array (
   'passwordsalt' => '***OCULTO***',
   'secret' => '***OCULTO***',
